@@ -12,3 +12,4 @@ The JPA infrastructure for collaboration technologies will be an important addit
 
 A JPA framework that uses a federation of data access connectors, which themselves can be composed of discrete data access objects through separate service protocols, with various levels of transaction support by the services, inevitably compromises the ACID transaction properties.
 
+![](https://github.com/ericschan/open-icom/blob/master/figures/jpa_dao_federation.png)
