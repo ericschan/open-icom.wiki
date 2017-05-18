@@ -8,7 +8,7 @@ Here we explain the usage of each of the properties of Entity shown in Figure 2.
 
 An access control list (ACL) is an object attached to an entity to specify a list of permissions to access the entity. See Figure 3. The subject of an access control entry is an Accessor, which includes Group and Actor.
 
-!![](https://github.com/ericschan/open-icom/blob/master/figures/ACL.jpg)
+![](https://github.com/ericschan/open-icom/blob/master/figures/ACL.jpg)
 
 Figure 3 UML Class Diagram of Access Control List.
 
