@@ -1,1 +1,2 @@
-Welcome to the open-icom wiki!
+![Introduction](https://github.com/ericschan/open-icom/wiki/Introduction) 
+
