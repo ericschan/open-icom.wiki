@@ -96,57 +96,110 @@ The following code snippet describes how to create a community and add a user to
 
 The code examples also illustrate the cascade persist mechanism in action. We have declared JPA CascadeType.PERSIST annotation on the parent-to-child containment properties of Community, Space, and other parental classes. When a new community object is created under an organization, the community becomes persistent without requiring an explicit call to EntityManager.persist() method because the parent organization is persistent. Similarly when user, group, role, role definition, and space objects are created in the community, these objects become persistent. This is one of the features that makes JPA programming model seamless.
 
+  
+
 `SessionContext ctx;`
+
 `Community organization;`
+
 `Owner owner;`
+
 `…`
 
+  
+
 `Date dt = new Date();`
-	`Community community = new Community(organization, dt);`
-	`community.setName("ICOM Community");`
-	`community.setOwner(owner);`
-	`community.setDescription("A developer community for ICOM");`
+
+`Community community = new Community(organization, dt);`
+
+`community.setName("ICOM Community");`
+
+`community.setOwner(owner);`
+
+`community.setDescription("A developer community for ICOM");`
+
+  
 
 `User user = new User(community, dt);`
+
 `user.setName("Eric");`
+
 `user.setFamilyName("Chan");`
 
+  
+
 `EntityAddress address1 = new EntityAddress();`
+
 `URI emailAddress1 = new URI("mailto:" + "eric.s.chan" + "@" + "oracle.com");`
+
 `address1.setAddress(emailAddress1);`
+
 `address1.setAddressType("BUSINESS_1");`
+
 `user.addAddress(address1);`
-        	
+
+          	
+
 `EntityAddress address2 = new EntityAddress();`
+
 `URI emailAddress2 = new URI("mailto:" + "eschan" + "@" + "acm.org");`
+
 `address2.setAddress(emailAddress2);`
+
 `address2.setAddressType("BUSINESS_2");`
+
 `user.addAddress(address2);`
-        	
+
+          	
+
 `EntityAddress address3 = new EntityAddress();`
+
 `URI emailAddress3 = new URI("mailto:" + "eric.s.chan" + "@" + "oracle.com");`
+
 `address3.setAddress(emailAddress3);`
+
 `address3.setAddressType(BUSINESS_1);`
+
 `user.setPrimaryAddress(address3);`
-        
+
+          
+
 `RoleDefinition participantRoleDef = new RoleDefinition(community, dt);`
+
 `participantRoleDef.setName("Participant");`
+
 `participantRoleDef.addPrivilege(BeehivePrivilegeEnum.WORKSPACE_MGR);`
+
 `participantRoleDef.addPrivilege(BeehivePrivilegeEnum.CONTENT_MGR);`
+
 `participantRoleDef.addPrivilege(BeehivePrivilegeEnum.USER_MGR);`
+
 `participantRoleDef.setOwner(owner);`
-        
+
+          
+
 `RoleDefinition viewerRoleDef = new RoleDefinition(community, dt);`
+
 `viewerRoleDef.setName("Viewer");`
+
 `viewerRoleDef.addPrivilege(BeehivePrivilegeEnum.CONTENT_USER);`
+
 `viewerRoleDef.addPrivilege(BeehivePrivilegeEnum.FORUM_WRITER);`
+
 `viewerRoleDef.setOwner(owner);`
 
+     
+
 `try {`
-		`ctx.getUserTransaction().commit();`
-	`} catch (Exception ex) {`
-		`…`
-	`}`
+
+      `ctx.getUserTransaction().commit();`
+
+`} catch (Exception ex) {`
+
+      `…`
+
+`}`
+
 
 
 
