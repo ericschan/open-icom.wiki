@@ -1,8 +1,8 @@
-![Introduction](https://github.com/ericschan/open-icom/wiki/Introduction) 
+[Introduction](https://github.com/ericschan/open-icom/wiki/Introduction) 
 
-![Break down the barriers](https://github.com/ericschan/open-icom/wiki/Breaking-down-the-barriers)
+[Break down the barriers](https://github.com/ericschan/open-icom/wiki/Breaking-down-the-barriers)
 
-![Overview of ICOM](https://github.com/ericschan/open-icom/wiki/Overview-of-ICOM)
+[Overview of ICOM](https://github.com/ericschan/open-icom/wiki/Overview-of-ICOM)
 
 
 
