@@ -717,6 +717,4 @@ public class ProjectOrganizer {
 
 ## Conclusion
 
-This article is the second part of the multi-part series introducing the java.net incubation project for JPA ICOM framework. It describes the extension modules of the ICOM model and shows usage examples. Part 3 will describe the design and implementation of a Semantic Media Wiki extension using ICOM.
-
 While the core model defines the general framework and concepts, the extension models are responsible for concrete collaboration services, like email, calendar and task management. We covered the AddressBook, Presence, Calendar, FreeBusy, Task, Conference, and Forum extension modules.
