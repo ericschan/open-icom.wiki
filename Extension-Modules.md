@@ -7,16 +7,16 @@ The ICOM core model is divided into three main branches: Subject, Artifact and S
 The extension modules provided by ICOM cover the most common areas of collaboration applications:
 
 * Contact management for information about people and organizations.
-* * AddressBook extension module
-* * Presence extension module
+** AddressBook extension module
+** Presence extension module
 * Time and schedule management
-* * FreeBusy extension module
-* * Calendar extension module
+** FreeBusy extension module
+** Calendar extension module
 * Task management
-* * TaskList extension module
+** TaskList extension module
 * Communication and meeting management
-* * Conference extension module
-* * Forum extension module
+** Conference extension module
+** Forum extension module
 
 Extensions to ICOM are encouraged, but to ensure interoperability with other ICOM-compliant systems, such extensions must be submitted to the ICOM TC for discussion and standardization in later versions.
 
@@ -404,3 +404,319 @@ The Calendar extension module defines the objects needed to manage events and se
 * OccurrenceSeries - represents a recurring event series.
 * OccurenceParticipant - extends the Participant type defined by the core model, by adding a status property.
 
+![](https://github.com/ericschan/open-icom/blob/master/figures/Calendar.jpg)
+
+Figure 5. The elements of the Calendar extension module.
+
+The enumeration types of the module are:
+
+* OccurenceStatus - describes the possible states of a calendar occurrence. Possible values are Confirmed, Tentative and Cancelled.
+* OccurenceType - defines possible categories of occurrences belonging to a calendar. Possible values are Meeting, Holiday, DayEvent, JournalEntry and OtherOccurrenceType.
+* OccurenceParticipantStatus - defines the possible responses of a participant to an invitation to a calendar event. Possible values are Accepted, Declined, Tentative, and NeedsAction.
+* OccurrenceParticipantTransparency - defines the possible visibility of an event in a participant's calendar. Possible values are Transparent, Opaque, Tentative, OutOfOffice, and DefaultTransparency.
+* OccurenceEditMode - describes whether an event is editable in a calendar. Possible values are OrganizerCopy (most properties such as location, priority, time are editable by organizer) and AttendeeCopy (only attendee related properties can be edited by attendee).
+
+A calendar stores information regarding its time zone and the set of occurrences and recurrences (occurrence series) that belong to it. Each element in the calendar can be a one-off event, or it can belong to an occurrence series. The enumerations types described above can characterize both one-off events and recurrent ones. Other properties include location, priority, and a list of participants, each with their corresponding answer to the event invitation (status). The occurrence or occurrence series created by the organizer in the organizer's calendar or in a project calendar are organizer's copies, represented by OccurrenceEditModeEnum.OrganizerCopy. The occurrence invitations delivered by the calendar service provider to the attendee's calendar are attendee's copies, represented by OccurrenceEditModeEnum.AttendeeCopy. The organizer can update most of properties such as location, priority, time through the organizer copy. The attendee can update the occurrence participant status and participant priority through the attendee copy. The calendar service provider propagates the updates to the organizer's copy and attendees' copies to all copies of the same occurrence so that they are all in sync. An overview can be seen in Figure 6.
+
+![](https://github.com/ericschan/open-icom/blob/master/figures/Occurrence_Series.jpg)
+
+Figure 6. Properties of Occurrence and OccurrenceSeries in the Calendar extension module.
+
+## Usage example
+
+Continuing the previous scenario where Jamie needs to schedule a meeting with the customer and team members in the project group, when the free time for the meeting is selected, the following code snippet in the project organizer automatically schedules a meeting in the project calendar. The system will deliver meeting invitations for each of the participants into the participants personal calendars. Each of these invitations are the attendee copies of the occurrence that are synchronized with the organizer copy of the occurrence in the team calendar.
+
+```java
+
+public class ProjectOrganizer {
+    
+    Session session;
+    Space projectSpace;
+    ...
+
+    public Calendar getProjectCalendar(String projectName) {
+        String calendarName = projectName + "Calendar";
+        Calendar calendar = findCalendarByName(projectSpace, calendarName);
+        if (calendar == null) {
+            Date dt = new Date();
+            calendar = new Calendar(projectSpace, dt, dt);
+            calendar.setName(calendarName);
+        }
+        return calendar;
+    }
+
+    public Calendar findCalendarByName(Extent extent, String name) {
+        String queryText = "select cal from Calendar cal where cal.parent = :extent and cal.name = :name";
+        EntityManager manager = session.getManager();
+        Query query = manager.createQuery(queryText);
+        query.setParameter("extent", extent);
+        query.setParameter("name", name);
+        Calendar calendar = (Calendar)query.getSingleResult();
+        return calendar;
+    }
+
+    public Occurrence createProjectMeeting(Calendar calendar, Group group, FreeBusyInterval free, UnifiedMessage email) {
+        Date dt = new Date();
+        Occurrence meeting = new Occurrence(calendar, dt, dt);
+        meeting.setName("Client Meeting");
+        meeting.setStartDate(free.getStartDate());
+        meeting.setEndDate(free.getEndDate());
+        meeting.setOccurrenceType(OccurrenceTypeEnum.Meeting);
+        meeting.setOccurrenceStatus(OccurrenceStatusEnum.Tentative);
+        meeting.setPriority(PriorityEnum.Normal);
+        AttachedItem attachment = new AttachedItem(email.getContent().clone());
+        meeting.addAttachment(attachment);
+
+        for (Actor actor : group.getMemberActors()) {
+            Participant attendee = new Participant(actor);
+            meeting.setAttendee(attendee);
+        }
+        return meeting;
+    }
+
+    public void coordinateProject(UnifiedMessage email) {
+        ...
+        FreeBusyInterval interval = findFreeInterval(group);
+        Calendar calendar = getProjectCalendar(projectName);
+        Occurrence meeting = createProjectMeeting(calendar, group, interval, email);
+        ...
+        session.getManager().getTransaction().commit();;
+    }
+
+}
+```
+
+## TaskList Extension Module
+
+The TaskList extension module handles the management of tasks. The module defines only two types, as seen in Figure 7.
+
+![](https://github.com/ericschan/open-icom/blob/master/figures/TaskList.jpg)
+
+Figure 7. The elements of the TaskList extension module.
+
+* Task - defines the subtype of Artifact which is used for task management. It stores all the properties needed to describe a task to do or a task assignment, as shown in Figure 8.
+* TaskList - is a specialization of the Folder class, which can only contain artifacts of type Task.
+
+![](https://github.com/ericschan/open-icom/blob/master/figures/Task.jpg)
+
+Figure 8. The Task class, and enumerations.
+
+The extension model also defines enumerations which provide possible values for properties of tasks. An overview is shown in Figure 8.
+
+* TaskStatus - defines states a Task can be in. Values include InProgress, Completed, NeedsAction, and Cancelled.
+* TaskParticipantStatus - defines possible responses from the participant who was assigned a task. The participant status property refers to one assignee of the task. Possible values are Accepted, Declined, InProgress, Completed, WaitingOnOther, Tentative, NeedsAction, and Deferred.
+* TaskEditMode - defines which part of the task can be edited by the organizer and the assignee. For example, the organizer can update the task status through the organizer copy. The assignee can update the assignee status through assignee copy.
+
+The task created by the organizer in the organizer's task list or in a project task list are organizer's copies, represented by TaskEditMode.OrganizerCopy. The task assignment delivered by the task service provider to the assignee's task list are assignee's copies, represented by TaskEditMode.AssigneeCopy. The organizer can update most of properties such as priority, start date, due date through the organizer copy. The assignee can update the task participant status through the assignee copy. The task service provider propagates the updates to the organizer's copy and assignee' copies to all copies of the same task so that they are all in sync.
+
+## Usage example
+
+Continuing on the meeting scheduling example, after creating the meeting with the customer and team members, the automatic project organizer creates a task in the project task list to review the meeting agenda and to prepare the proposals, presentations, or discussions in the meeting. A task assignment will be delivered for each participant into the participant's personal task list. Each of these task assignments are the assignee copies of the task that are synchronized with the organizer copy of the task in the team task list.
+
+```java
+
+public class ProjectOrganizer {
+    
+    Session session;
+    Space projectSpace;
+    ...
+
+    public TaskList getProjectTaskList(String projectName) {
+        String taskListName = projectName + "TaskList";
+        TaskList taskList = findTaskListByName(projectSpace, taskListName);
+        if (taskList == null) {
+            Date dt = new Date();
+            taskList = new TaskList(projectSpace, dt, dt);
+            taskList.setName(taskListName);
+        }
+        return taskList;
+    }
+
+    public TaskList findTaskListByName(Extent extent, String name) {
+        String queryText = "select t from TaskList t where t.parent = :extent and t.name = :name";
+        EntityManager manager = session.getManager();
+        Query query = manager.createQuery(queryText);
+        query.setParameter("extent", extent);
+        query.setParameter("name", name);
+        TaskList taskList = (TaskList)query.getSingleResult();
+        return taskList;
+    }
+
+    public Task createProjectTask(TaskList taskList, Group group, Date due, 
+                                  UnifiedMessage email) {
+        Date dt = new Date();
+        Task task = new Task(taskList, dt, dt);
+        task.setName("Define agenda for meeting");
+        task.setDescription("Task asisignments to each of " + group.getName() +
+                            " to review the agenda for the meeting");
+        task.setStartDate(dt);
+        task.setDueDate(due);
+        task.setAssignee(new Participant(group));
+        AttachedItem attachment = new AttachedItem(email.getContent().clone());
+        task.addAttachment(attachment);
+        task.setPriority(PriorityEnum.Normal);
+        task.setTaskStatus(TaskStatusEnum.InProgress);
+        task.setPercentComplete(0);
+        return task;
+    }
+
+    public void coordinateProject(UnifiedMessage email) {
+        ...
+        TaskList taskList = getProjectTaskList(projectName);
+        Task task = createProjectTask(taskList, group, interval.getStartDate(), email);
+        ...
+        session.getManager().getTransaction().commit();;
+    }
+}
+```
+
+## Conference Extension Module
+
+The Conference extension module provides the web, voice, video conferencing capability. The information model defined in the module are shown in Figure 9. The main classes are detailed here:
+
+* Conference - represents a durable context for conference sessions. It stores all the information necessary for a conference, including organizer, type, participants and roles settings, current session, scheduled times, and transcripts.
+* ConferenceSession - represents a session of a conference. Multiple sessions of a recurring conference call are represented by separate ConferenceSession objects which belong to the same Conference object.
+* ConferenceSetting - contains information about the participants, roles, keys, and other settings of a conference.
+* ConferenceParticipantRole - defines the role of one or more participants in the conference sessions, including access keys and keywords.
+
+![](https://github.com/ericschan/open-icom/blob/master/figures/Conference.jpg)
+
+Figure 9. The elements of the Conference extension module.
+
+Additionally, the module defines three enumeration types, which store possible values for:
+
+* ConferenceType - describing the conference type, which can be one of: Impromptu, Scheduled, ChatRoom, and other.
+* ConferenceStatus - describes current status of an online conference: NotStarted, WaitingForHost, Running, Hibernating, Ended.
+* ConferenceSessionEndingReason - defines possible reasons for a conference call ending: HostLeft, HostAborted, NoHost,Hibernating.
+
+## Usage example
+
+Jamie has a recurring meeting with his team about this customer project, for which they use the same conference in the project space so that transcripts of all conference sessions can be archived in this conference. Conference represents a folder of transcripts as well as a durable metadata object to propagate the project contexts and settings to the transient runtime sessions. The following code snippet in the automatic project organizer sets up the conference and schedule it with the meeting in the team calendar. The conference settings are configured with the team members as participants. The conference is associated with the meeting in the team calendar. The meeting reminder will include the conference URL, through which Jamie and all meeting attendees can resume or rejoin the conference session at the scheduled time.
+
+```java
+
+public class ProjectOrganizer {
+    
+    Session session;
+    Space projectSpace;
+    ...
+
+    public Conference getProjectConference(String projectName) {
+        String conferenceName = projectName + "Conference";
+        Conference conference = findConferenceByName(projectSpace, conferenceName);
+        if (conference == null) {
+            Date dt = new Date();
+            conference = new Conference(projectSpace, dt, dt);
+            conference.setName(conferenceName);
+            conference.setDescription("Project conference");
+            conference.setConferenceType(ConferenceTypeEnum.Scheduled);
+        }
+        return conference;
+    }
+
+    public Conference findConferenceByName(Extent extent, String name) {
+        String queryText = "select conf from Conference conf where conf.parent = :extent and conf.name = :name";
+        EntityManager manager = session.getManager();
+        Query query = manager.createQuery(queryText);
+        query.setParameter("extent", extent);
+        query.setParameter("name", name);
+        Conference conference = (Conference)query.getSingleResult();
+        return conference;
+    }
+    
+    public void setupConference(Conference conference, Group group,
+                                Occurrence meeting) {
+        conference.setOwner(group);
+        ConferenceSetting setting = new ConferenceSetting();
+        ConferenceParticipantRole role = new ConferenceParticipantRole();
+        role.addParticipant(new Participant(group));
+        role.setName("All project participants");
+        setting.addParticipantRole(role);
+        conference.setConferenceSetting(setting);
+        meeting.addConference(conference);
+    }
+
+    public void coordinateProject(UnifiedMessage email) {
+        ...
+        Conference conference = getProjectConference(projectName);
+        setupConference(conference, group, meeting);
+        ...
+        session.getManager().getTransaction().commit();;
+    }
+}
+```
+
+## Forum Extension Module
+
+The Forum extension module follows the previous model of providing specialized classes for containers and artifacts. As shown in Figure 10 and described below, the classes of this module can be on one of three levels of containment:
+
+* DiscussionMessage - defines a specialised type of artifact which represents a discussion message.
+* Topic - defines a specialised folder for discussions which can be sorted chronologically, or threaded.
+* Announcement - defines a specialised artifact which is a time-sensitive topic that is valid for a given period of time.
+* Forum - defines a specialised folder which contains topics, sub-forums and announcements.
+
+![](https://github.com/ericschan/open-icom/blob/master/figures/Forum.jpg)
+
+Figure 10. The elements of the Forum extension module.
+
+The module also defines three interfaces. Discussion stores the characteristics of an item of a discussion container. The DiscussionMessage implements this interface, and thus can be used as an item in a DiscussionContainer. DiscussionContainer defines a specialised type of container which can hold discussion items. The Topic class implements this interface. TopicContainer defines a specialised container for topics. The Forum class implements this interface.
+
+This module defines a single enumeration type, the AnnouncementStatus, which defines possible values for the status of an announcement: Pending, Active, Expired.
+
+## Usage example
+
+The email message from the customer contains a specification of the product that Jamie's factory will fabricate. The following code snippet in the automatic project organizer posts the email message content to the forum in the project space. Thus the product specification and earlier email threads between Jamie and the customer would now be accessible to any new participants of the project. Any ensuing discussions about the product specification can continue more openly in the project forum.
+
+```java
+
+public class ProjectOrganizer {
+    
+    Session session;
+    Space projectSpace;
+    ...
+   
+    public Forum getForum(String projectName) {
+        String forumName = projectName + "Forum";
+        Forum forum = findForumByName(projectSpace, forumName);
+        if (forum == null) {
+            Date dt = new Date();
+            forum = new Forum(projectSpace, dt, dt);
+            forum.setName(forumName);
+            forum.setDescription("Project forum");
+        }
+        return forum;
+    }
+
+    public Forum findForumByName(Extent extent, String name) {
+        String queryText = "select f from Forum f where f.parent = :extent and f.name = :name";
+        EntityManager manager = session.getManager();
+        Query query = manager.createQuery(queryText);
+        query.setParameter("extent", extent);
+        query.setParameter("name", name);
+        Forum forum = (Forum)query.getSingleResult();
+        return forum;
+    }
+    
+    public Discussion startDiscussionThread(Forum forum, UnifiedMessage email) {
+        Date dt = new Date();
+        Topic topic = new Topic(forum, dt, dt);
+        DiscussionMessage discussion = new DiscussionMessage(topic, dt, dt);
+        discussion.setName(email.getSubject());
+        discussion.setContent(email.getContent().clone());
+        return discussion;
+    }
+
+    public void coordinateProject(UnifiedMessage email) {
+        ...
+        Forum forum = getForum(projectName);
+        Discussion discussion = startDiscussionThread(forum, email);
+        session.getManager().getTransaction().commit();;
+    }
+}
+```
+
+## Conclusion
+
+This article is the second part of the multi-part series introducing the java.net incubation project for JPA ICOM framework. It describes the extension modules of the ICOM model and shows usage examples. Part 3 will describe the design and implementation of a Semantic Media Wiki extension using ICOM.
+
+While the core model defines the general framework and concepts, the extension models are responsible for concrete collaboration services, like email, calendar and task management. We covered the AddressBook, Presence, Calendar, FreeBusy, Task, Conference, and Forum extension modules.
