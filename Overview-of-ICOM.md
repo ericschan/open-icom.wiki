@@ -381,16 +381,16 @@ Document doc;
 
 Set<CategoryApplication> problemClassifications = doc.getCategoryApplications();
 for (CategoryApplication catApp : problemClassifications) {
-		Category cat = catApp.getCategory();
-		if (cat == performanceProblem) {
-			Set<Relationship> relations = cat.getRelationships();
-			for (Relationship bond : relations) {
-				if (bond.getRelationshipDefinition() == problemSolution) {
-					Set<RelationshipBondable> targets = bond.getTargetEntities();
-					for (RelationshipBondable target : targets) {
-						Category solution = (Category) target;
-						Collection<Entity> solutionGuides = solution.getMarkedEntities();
-…
+    Category cat = catApp.getCategory();
+    if (cat == performanceProblem) {
+        Set<Relationship> relations = cat.getRelationships();
+        for (Relationship bond : relations) {
+             if (bond.getRelationshipDefinition() == problemSolution) {
+                  Set<RelationshipBondable> targets = bond.getTargetEntities();
+                  for (RelationshipBondable target : targets) {
+                       Category solution = (Category) target;
+                       Collection<Entity> solutionGuides = solution.getMarkedEntities();
+                       …
 
 ```
 
