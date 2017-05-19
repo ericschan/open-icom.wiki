@@ -99,106 +99,123 @@ The code examples also illustrate the cascade persist mechanism in action. We ha
 ```java
 
 `SessionContext ctx;`
-
 `Community organization;`
-
 `Owner owner;`
-
 `…`
 
-  
-
 `Date dt = new Date();`
-
 `Community community = new Community(organization, dt);`
-
 `community.setName("ICOM Community");`
-
 `community.setOwner(owner);`
-
 `community.setDescription("A developer community for ICOM");`
 
-  
-
 `User user = new User(community, dt);`
-
 `user.setName("Eric");`
-
 `user.setFamilyName("Chan");`
 
-  
-
 `EntityAddress address1 = new EntityAddress();`
-
 `URI emailAddress1 = new URI("mailto:" + "eric.s.chan" + "@" + "oracle.com");`
-
 `address1.setAddress(emailAddress1);`
-
 `address1.setAddressType("BUSINESS_1");`
-
 `user.addAddress(address1);`
 
-          	
-
 `EntityAddress address2 = new EntityAddress();`
-
 `URI emailAddress2 = new URI("mailto:" + "eschan" + "@" + "acm.org");`
-
 `address2.setAddress(emailAddress2);`
-
 `address2.setAddressType("BUSINESS_2");`
-
 `user.addAddress(address2);`
 
-          	
-
 `EntityAddress address3 = new EntityAddress();`
-
 `URI emailAddress3 = new URI("mailto:" + "eric.s.chan" + "@" + "oracle.com");`
-
 `address3.setAddress(emailAddress3);`
-
 `address3.setAddressType(BUSINESS_1);`
-
 `user.setPrimaryAddress(address3);`
 
-          
-
 `RoleDefinition participantRoleDef = new RoleDefinition(community, dt);`
-
 `participantRoleDef.setName("Participant");`
-
 `participantRoleDef.addPrivilege(BeehivePrivilegeEnum.WORKSPACE_MGR);`
-
 `participantRoleDef.addPrivilege(BeehivePrivilegeEnum.CONTENT_MGR);`
-
 `participantRoleDef.addPrivilege(BeehivePrivilegeEnum.USER_MGR);`
-
 `participantRoleDef.setOwner(owner);`
 
-          
-
 `RoleDefinition viewerRoleDef = new RoleDefinition(community, dt);`
-
 `viewerRoleDef.setName("Viewer");`
-
 `viewerRoleDef.addPrivilege(BeehivePrivilegeEnum.CONTENT_USER);`
-
 `viewerRoleDef.addPrivilege(BeehivePrivilegeEnum.FORUM_WRITER);`
-
 `viewerRoleDef.setOwner(owner);`
 
-     
-
 `try {`
-
       `ctx.getUserTransaction().commit();`
-
 `} catch (Exception ex) {`
-
       `…`
-
 `}`
+```
+
+The following code snippet describes how to create a space with participant and viewer members. It looks up the role definitions in the parent community. When the transaction is committed, the JPA framework creates the objects in the collaboration services through the data access connector.
+    
+```java
+
+SessionContext ctx;
+Community community;
+User user;
+User[] subscribers;
+…
+RoleDefinition participantRoleDef = null;
+RoleDefinition viewerRoleDef = null;
+
+Set<RoleDefinition> roleDefinitions = community.getRoleDefinitions();
+for (RoleDefinition def : roleDefinitions) {
+    if (def.getName().equals("Participant")) {
+        participantRoleDef = def;
+    } else if (def.getName().equals("Viewer")) {
+        viewerRoleDef = def;
+    }
+}
+
+Date dt = new Date();
+
+Space icomJPAProjectSpace = new Space(community, dt);
+icomJPAProjectSpace.setName("ICOM JPA Project Space");
+icomJPAProjectSpace.setOwner(user);
+
+Group participants = new Group(icomJPAProjectSpace, dt);
+participants.setName("Participants");
+participants.setDescription("Participants of community");
+participants.addMemberActor(user);
+participants.setOwner(user);
+
+Role projectParticipant = new Role(icomJPAProjectSpace, participantRoleDef, dt);
+projectParticipant.setName("ICOM JPA Project Participant");
+projectParticipant.addMemberAccessor(participants);
+projectParticipant.setAssignedScope(icomJPAProjectSpace);
+projectParticipant.setOwner(user);
+
+Group viewers = new Group(icomJPAProjectSpace, dt);
+viewers.setName("Viewers");
+viewers.setDescription("Viewers of project");
+viewers.setOwner(user);
+for (User aUser : subscribers) {
+    viewers.addMemberActor(aUser);
+}
+
+EntityAddress address = new EntityAddress();
+URI emailAddress = new URI("mailto:" + "icomJpaDev" + "@" + "java.net");
+address.setAddress(emailAddress);
+address.setAddressType("BUSINESS_1");
+viewers.setPrimaryAddress(address);
+
+Role projectSubscriber = new Role(icomJPAProjectSpace, viewerRoleDef, dt);
+projectSubscriber.setName("ICOM JPA Subscribers");
+projectSubscriber.addMemberAccessor(viewers);
+projectSubscriber.setAssignedScope(icomJPAProjectSpace);
+projectSubscriber.setOwner(user);
+
+try {
+    ctx.getUserTransaction().commit();
+} catch (Exception ex) {
+    …
+}
+```
 
 
 
