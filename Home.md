@@ -4,7 +4,7 @@
 
 [Overview of ICOM](https://github.com/ericschan/open-icom/wiki/Overview-of-ICOM)
 
-
+[Extension Modules](https://github.com/ericschan/open-icom/wiki/Extension-Modules)
 
 
 
