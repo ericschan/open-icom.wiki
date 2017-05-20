@@ -7,16 +7,16 @@ The ICOM core model is divided into three main branches: Subject, Artifact and S
 The extension modules provided by ICOM cover the most common areas of collaboration applications:
 
 * Contact management for information about people and organizations.
-** AddressBook extension module
-** Presence extension module
+   * AddressBook extension module
+   * Presence extension module
 * Time and schedule management
-** FreeBusy extension module
-** Calendar extension module
+   * FreeBusy extension module
+   * Calendar extension module
 * Task management
-** TaskList extension module
+   * TaskList extension module
 * Communication and meeting management
-** Conference extension module
-** Forum extension module
+   * Conference extension module
+   * Forum extension module
 
 Extensions to ICOM are encouraged, but to ensure interoperability with other ICOM-compliant systems, such extensions must be submitted to the ICOM TC for discussion and standardization in later versions.
 
@@ -160,7 +160,7 @@ Figure 2. Class diagram of PersonContact.
 
 Note: A PersonContact does not represent a person, but rather contact information about a person. Although both are Addressables, PersonContact is a subclass of Artifact, while Person is a subclass of Actor, and belongs in the core model. The two are connected by the bookmark property from PersonContact. This property can take as value an instance of Person.
 
-## Usage example
+### Usage example
 
 Jamie sets up a project organizer software agent that performs simple actions in response to particular messages in his Inbox, actions that update a project AddressBook based on the senders and recipients in the messages. If a sender or any one of the recipients of the emails are not already in the project address book, they are automatically added. The following code snippet in the project organizer creates the address book if necessary, queries the contacts by the email addresses, and adds new contacts to the address book if necessary.
 
@@ -268,7 +268,7 @@ A contact method provides information about the connection type and status, as w
 
 A presence instance may be associated with activities. Activities have a start and an end time, and are tied to a reference entity, which can be a task, an event, or a conference. The types of activities are listed by the ActivityType enumeration.
 
-Usage example
+### Usage example
 
 Occasionally Jamie receives urgent email requests, about which he wants to be notified immediately, depending on his presence status. The code below shows how his email filter checks his presence and notifies him accordingly.
 
@@ -341,7 +341,7 @@ Figure 4. The elements of the FreeBusy extension module.
 
 Figure 4 shows the relationship between the types and their properties. The FreeBusyType enumeration defines different possible ways of classifying a time interval. Values are Free, Busy, Tentative, OutsideAvailableHours, OutOfOffice, and OtherFreeBusyType.
 
-## Usage example
+### Usage example
 
 Scheduling meetings is a routine task in Jamie’s job. He has several recurring meetings: weekly meetings with his group, bi-weekly meetings with suppliers, and occassional meetings with customers. Most of his meetings are scheduled via email, usually not more than a week in advance.
 
@@ -422,7 +422,7 @@ A calendar stores information regarding its time zone and the set of occurrences
 
 Figure 6. Properties of Occurrence and OccurrenceSeries in the Calendar extension module.
 
-## Usage example
+### Usage example
 
 Continuing the previous scenario where Jamie needs to schedule a meeting with the customer and team members in the project group, when the free time for the meeting is selected, the following code snippet in the project organizer automatically schedules a meeting in the project calendar. The system will deliver meeting invitations for each of the participants into the participants personal calendars. Each of these invitations are the attendee copies of the occurrence that are synchronized with the organizer copy of the occurrence in the team calendar.
 
@@ -509,7 +509,7 @@ The extension model also defines enumerations which provide possible values for 
 
 The task created by the organizer in the organizer's task list or in a project task list are organizer's copies, represented by TaskEditMode.OrganizerCopy. The task assignment delivered by the task service provider to the assignee's task list are assignee's copies, represented by TaskEditMode.AssigneeCopy. The organizer can update most of properties such as priority, start date, due date through the organizer copy. The assignee can update the task participant status through the assignee copy. The task service provider propagates the updates to the organizer's copy and assignee' copies to all copies of the same task so that they are all in sync.
 
-## Usage example
+### Usage example
 
 Continuing on the meeting scheduling example, after creating the meeting with the customer and team members, the automatic project organizer creates a task in the project task list to review the meeting agenda and to prepare the proposals, presentations, or discussions in the meeting. A task assignment will be delivered for each participant into the participant's personal task list. Each of these task assignments are the assignee copies of the task that are synchronized with the organizer copy of the task in the team task list.
 
@@ -589,7 +589,7 @@ Additionally, the module defines three enumeration types, which store possible v
 * ConferenceStatus - describes current status of an online conference: NotStarted, WaitingForHost, Running, Hibernating, Ended.
 * ConferenceSessionEndingReason - defines possible reasons for a conference call ending: HostLeft, HostAborted, NoHost,Hibernating.
 
-## Usage example
+### Usage example
 
 Jamie has a recurring meeting with his team about this customer project, for which they use the same conference in the project space so that transcripts of all conference sessions can be archived in this conference. Conference represents a folder of transcripts as well as a durable metadata object to propagate the project contexts and settings to the transient runtime sessions. The following code snippet in the automatic project organizer sets up the conference and schedule it with the meeting in the team calendar. The conference settings are configured with the team members as participants. The conference is associated with the meeting in the team calendar. The meeting reminder will include the conference URL, through which Jamie and all meeting attendees can resume or rejoin the conference session at the scheduled time.
 
@@ -663,7 +663,7 @@ The module also defines three interfaces. Discussion stores the characteristics 
 
 This module defines a single enumeration type, the AnnouncementStatus, which defines possible values for the status of an announcement: Pending, Active, Expired.
 
-## Usage example
+### Usage example
 
 The email message from the customer contains a specification of the product that Jamie's factory will fabricate. The following code snippet in the automatic project organizer posts the email message content to the forum in the project space. Thus the product specification and earlier email threads between Jamie and the customer would now be accessible to any new participants of the project. Any ensuing discussions about the product specification can continue more openly in the project forum.
 
